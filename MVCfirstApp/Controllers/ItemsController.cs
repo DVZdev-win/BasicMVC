@@ -1,0 +1,106 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using BasicMVC.Data;
+using BasicMVC.Models;
+
+namespace BasicMVC.Controllers
+{
+    public class ItemsController : Controller
+    {
+        private readonly AppDbContext _context;
+
+        public ItemsController(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var item = await _context.Items.Include(s => s.SerialNumber)
+                                           .Include(c => c.Category)
+                                           .Include(ic => ic.ItemClients)
+                                           .ThenInclude(c => c.Client)
+                                           .ToListAsync();
+            return View(item);
+        }
+
+        public IActionResult Create()
+        {
+            ViewData["Categories"] = new SelectList(_context.Categories, "Id", "Name");
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create([Bind("Id, Name, price, CategoryId, Description")] Item item)
+        {
+            if (ModelState.IsValid)
+            {
+                _context.Items.Add(item);
+                await _context.SaveChangesAsync();
+                return RedirectToAction("Index");
+            }
+
+            ViewData["Categories"] = new SelectList(_context.Categories, "Id", "Name", item.CategoryId);
+
+            return View(item);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            ViewData["Categories"] = new SelectList(_context.Categories, "Id", "Name");
+            var item = await _context.Items.FirstOrDefaultAsync(x => x.Id == id);
+            return View(item);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(int id, [Bind("Id, Name, price, CategoryId, Description")] Item item)
+        {
+            if (ModelState.IsValid)
+            {
+                _context.Items.Update(item);
+                await _context.SaveChangesAsync();
+                return RedirectToAction("Index");
+            }
+
+            ViewData["Categories"] = new SelectList(_context.Categories, "Id", "Name", item.CategoryId);
+
+            return View(item);
+        }
+
+        public async Task<IActionResult> Delete(int id)
+        {
+            var item = await _context.Items.FirstOrDefaultAsync(x => x.Id == id);
+            return View(item);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var item = await _context.Items.FindAsync(id);
+            
+            if(item != null)
+            {
+                _context.Items.Remove(item);
+                await _context.SaveChangesAsync();
+            }
+            return RedirectToAction("Index");
+        }
+
+
+        public async Task<IActionResult> Details(int id)
+        {
+            var item = await _context.Items
+                                     .Include(x => x.Category)
+                                     .Include(x => x.SerialNumber)
+                                     .FirstOrDefaultAsync(x => x.Id == id);
+            if (item == null)
+                return NotFound();
+
+            return View(item);
+        }
+
+    }
+}

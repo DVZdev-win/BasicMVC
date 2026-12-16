@@ -1,0 +1,41 @@
+﻿@model BasicMVC.Models.Item
+@{
+    ViewData["Title"] = "Item Details";
+}
+
+<h1>Item Details</h1>
+
+<div>
+    <h4>@Model.Name</h4>
+    <hr />
+
+    <dl class="row">
+        <dt class="col-sm-3">Name</dt>
+        <dd class="col-sm-9">@Model.Name</dd>
+
+        <dt class="col-sm-3">Price</dt>
+        <dd class="col-sm-9">@Model.price</dd>
+
+        <dt class="col-sm-3">Description</dt>
+        <dd class="col-sm-9">
+            @(string.IsNullOrWhiteSpace(Model.Description)
+                ? "No description available."
+                : Model.Description)
+        </dd>
+
+        <dt class="col-sm-3">Category</dt>
+        <dd class="col-sm-9">
+            @(Model.Category?.Name ?? "No category")
+        </dd>
+
+        <dt class="col-sm-3">Serial Number</dt>
+        <dd class="col-sm-9">
+            @(Model.SerialNumber?.Name ?? "No serial number")
+        </dd>
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a> 
+    <a asp-action="Index">Back to List</a>
+</div>
